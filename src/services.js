@@ -2,16 +2,18 @@
 export const SERVICES = [
   {
     slug: 'long-term-insurance', name: 'Long-term insurance', pose: 'longterm', part: 'pillar',
-    short: 'Life, disability, illness, income and funeral cover',
-    title: 'Life, disability, income and funeral cover in KwaZulu-Natal',
+    short: 'Life, funeral, illness, disability, accident and hospital cover',
+    title: 'Life, funeral, disability and illness cover in South Africa',
     home: 'The pillar. It keeps everything else standing when health, income or life changes.',
     lead: 'If your health, income or life changes, the people who rely on you still need a plan that holds. This is the cover that provides it.',
     groups: [{ items: [
       ['Life Cover', 'A payout for the people who depend on you if you pass away.', 'It can settle a home loan, replace your income or pay for school and studies. How much you need depends on what you owe and who relies on you.'],
+      ['Family Funeral Cover', 'Funeral costs taken care of for you and your family.', 'One policy can often include a partner, children, parents and extended family. Ask about waiting periods before you sign.'],
+      ['Severe and Critical Illness Cover', 'Money to lean on after a serious diagnosis.', 'It can help with the costs that treatment brings along, such as travel, time off work or changes at home. Each policy lists the conditions it covers.'],
       ['Disability Cover', 'Support if illness or injury stops you from working.', 'Policies differ on what counts as a disability and how they pay, so the definitions matter as much as the amount.'],
-      ['Severe Illness Cover', 'Money to lean on after a serious diagnosis.', 'It can help with the costs that treatment brings along, such as travel, time off work or changes at home. Each policy lists the conditions it covers.'],
-      ['Income Protection', "A replacement income while you can't earn your own.", 'It pays a regular amount instead of a single lump sum. That makes it worth a close look if you work for yourself or have little sick leave.'],
-      ['Funeral Cover', 'Funeral costs taken care of for you and your family.', 'One policy can often include a partner, children, parents and extended family. Ask about waiting periods before you sign.']
+      ['Accidental Benefit', 'A payout if an accident causes death or serious injury.', 'It is often added to a life or funeral policy. It pays for accidents only, so it works best alongside your main cover, not in place of it.'],
+      ['Hospital Plans', 'Help with the cost of a stay in hospital.', 'Plans differ on what they pay for, how much they pay and when cover starts. Ask how a plan would work with any medical aid you already have.'],
+      ['Income Protection', "A replacement income while you can't earn your own.", 'It pays a regular amount instead of a single lump sum. That makes it worth a close look if you work for yourself or have little sick leave.']
     ] }],
     faqs: [
       ['How much life cover do I need?', "Start with what you owe, what your family spends each month and for how long they'd need support. Then take off any savings and cover you already have. An adviser can work through the numbers with you."],
@@ -21,17 +23,26 @@ export const SERVICES = [
   },
   {
     slug: 'investments-and-retirement', name: 'Investments and retirement', pose: 'invest', part: 'bars',
-    short: 'Annuities, preservation, transfers and wealth planning',
-    title: 'Investments and retirement planning in KwaZulu-Natal',
+    short: 'Endowments, tax-free investing, annuities and fund transfers',
+    title: 'Investments and retirement planning in South Africa',
     home: 'The bars. Steady steps upward, planned around the life you want later.',
     lead: "Decide what you want later, then build towards it in steps you can keep up. We'll help you choose where those steps go.",
-    groups: [{ items: [
-      ['Retirement Annuities', 'Save for retirement in your own name, whoever you work for.', "It stays with you when you change jobs, and contributions can lower your taxable income within the limits SARS sets. Most of the money is meant to stay invested until you retire."],
-      ['Preservation Funds', 'Keep your retirement savings invested when you change jobs.', 'Moving your savings across instead of cashing them in keeps them working for your retirement.'],
-      ['Pension and Retirement Fund Transfers', 'Move existing funds with guidance at each step.', 'Fees, investment choice and access rules differ from fund to fund, so compare them before you move anything.'],
-      ['Endowment Investments', 'Medium to long-term saving towards a set goal.', 'These usually run for at least five years, with limits on taking money out early. They suit goals you can put a date to.'],
+    groups: [
+    { name: 'Investments', items: [
+      ['Short, Medium and Long-Term Endowment Plans', 'Save towards a set goal over a term that suits it.', 'Tell us when you need the money and we can match the term to it. Endowments limit how much you can take out in the first five years, so ask about access before you start.'],
+      ['Tax-Free Investments', 'Growth you pay no tax on.', 'You pay no tax on the interest, dividends or capital gains. SARS limits how much you can put in each year and over your lifetime, and going over the limit is penalised.'],
+      ['Lump Sum Investments', 'Put a single amount to work.', 'It could be a bonus, an inheritance or the proceeds of a sale. Where it goes depends on when you need it and how much risk you are comfortable with.'],
+      ['Educational Plans', "Save for a child's school or studies.", 'Start with the year the fees begin and work back to what to put away each month. The earlier you start, the smaller that amount can be.'],
       ['Wealth Creation and Investment Planning', 'One plan that ties your goals and investments together.', 'It looks at everything you have, how much risk you are comfortable with and when you need the money.']
-    ] }],
+    ] },
+    { name: 'Retirement', items: [
+      ['Retirement Annuities', 'Save for retirement in your own name, whoever you work for.', "It stays with you when you change jobs, and contributions can lower your taxable income within the limits SARS sets. Most of the money is meant to stay invested until you retire."],
+      ['GEPF Transfers', 'For government employees who are leaving their job.', 'You may be able to move your Government Employees Pension Fund benefit into a preservation fund. Compare what you would give up with what you would gain first, because a transfer is hard to undo.'],
+      ['Municipal Pension Fund Transfers', 'For municipal workers who are changing jobs or leaving.', 'Each municipal fund has its own rules on what you can move and when. We help you read them before you sign anything.'],
+      ['Private Pension and Provident Fund Transfers', 'Move savings from any private employer fund.', 'Your savings can go into a preservation fund when you leave the job. Fees, investment choice and access rules differ, so compare them first.'],
+      ['Preservation Funds', 'Keep your retirement savings invested when you change jobs.', 'This is where the transfers above go. Moving your savings across instead of cashing them in keeps them working for your retirement.']
+    ] }
+    ],
     faqs: [
       ['When should I start saving for retirement?', 'As early as you can, even with a small amount. The longer money is invested, the more time growth has to build on itself.'],
       ['What should I do with my pension when I change jobs?', 'You can usually keep it invested, move it or take some of it in cash. Each choice affects your tax and your retirement, so get advice before you fill in the forms.'],
@@ -41,7 +52,7 @@ export const SERVICES = [
   {
     slug: 'short-term-insurance', name: 'Short-term insurance', pose: 'shortterm', part: 'sweep',
     short: 'Cars, homes, belongings and business cover',
-    title: 'Car, home and business insurance in KwaZulu-Natal',
+    title: 'Car, home and business insurance in South Africa',
     home: 'The sweep. Cover that wraps around the things you own and the business you run.',
     lead: 'Cover that wraps around the things you own and the business you run, so one bad day stays one bad day.',
     groups: [
@@ -68,7 +79,7 @@ export const SERVICES = [
   {
     slug: 'wills-and-estates', name: 'Wills and estates', pose: 'estates', part: 'all',
     short: 'Wills, legacy planning and support after a loss',
-    title: 'Wills, estate planning and deceased estate support in KwaZulu-Natal',
+    title: 'Wills, estate planning and deceased estate support in South Africa',
     home: "The whole picture. Everything you've built, passed on intact to the people you choose.",
     lead: "Put your wishes in writing while it's easy, and have someone to turn to when it isn't.",
     groups: [{ items: [
@@ -89,9 +100,9 @@ export const idFor = name => name.toLowerCase().replace(/[^a-z]+/g, '-')
 
 // "Where are you now?": what to talk about first, by situation
 export const STAGES = {
-  starting: ['Income Protection', 'Funeral Cover', 'Motor Vehicle Insurance', 'Retirement Annuities'],
-  family: ['Life Cover', 'Severe Illness Cover', 'Homeowners Insurance', 'Will Drafting and Estate Planning'],
+  starting: ['Income Protection', 'Family Funeral Cover', 'Motor Vehicle Insurance', 'Retirement Annuities'],
+  family: ['Life Cover', 'Educational Plans', 'Homeowners Insurance', 'Will Drafting and Estate Planning'],
   business: ['Business Insurance', 'Business Interruption Cover', 'Commercial Motor Insurance', 'Public Liability Cover'],
-  retiring: ['Pension and Retirement Fund Transfers', 'Preservation Funds', 'Endowment Investments', 'Beneficiary and Legacy Planning'],
+  retiring: ['GEPF Transfers', 'Private Pension and Provident Fund Transfers', 'Preservation Funds', 'Beneficiary and Legacy Planning'],
   estate: ['Deceased Estate Support', 'Estate Administration Assistance']
 }

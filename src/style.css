@@ -342,3 +342,6 @@ footer li a, .foot-contact a { display: inline-block; padding-block: .35rem; }
 
 /* A sturdier cut of the display face, so its thin strokes stay readable. Last, because `font` shorthands reset it. */
 :is(h1, h2, h3, #stage-result h3, .motto, .statement p, dt, address .big, .top-call span, .foot-phone) { font-variation-settings: 'opsz' 22; }
+
+/* About: paragraphs after the first share one style */
+.who .first ~ p { margin-top: 1rem; color: var(--slate); }
