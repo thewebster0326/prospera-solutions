@@ -76,6 +76,13 @@ $('#contact-form')?.addEventListener('submit', e => {
 
 $('#year').textContent = new Date().getFullYear()
 
+/* The footer's gold sweep draws itself the first time it's seen */
+const sweep = $('.foot-sweep')
+sweep.classList.add('waiting')
+new IntersectionObserver(([e], io) => {
+  if (e.isIntersecting) { sweep.classList.remove('waiting'); io.disconnect() }
+}, { threshold: 0.4 }).observe($('.foot-mark'))
+
 /* 3D scenes. Each loads as it comes near the screen; without WebGL the page simply reads without them. */
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 function scene (selector, start) {

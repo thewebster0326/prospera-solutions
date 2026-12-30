@@ -21,6 +21,19 @@ function icon (part) {
     path(SWEEP + PARTS.arrowHead, on('sweep', '#b8923f')) + '</svg>'
 }
 
+/* Footer: the full-width wordmark with the logo's sweep running through it */
+const LETTERS = readFileSync(resolve('public/wordmark.svg'), 'utf8').match(/ d="([^"]+)"/)[1]
+const RIBBON = 'M6 96C120 196 640 176 936 -30L944 -20C660 214 96 226 6 96Z'
+const HEAD = 'M978 -62L914 -40L934 -29L945 -19L954 4Z'
+const footMark = () => `<svg class="foot-mark" viewBox="0 -66 982 262" aria-hidden="true">
+    <defs>
+      <linearGradient id="foot-letters" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3f76ad"/><stop offset="1" stop-color="#123a63"/></linearGradient>
+      <linearGradient id="foot-gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="980" y2="0"><stop stop-color="#8d6826"/><stop offset=".35" stop-color="#e8cd92"/><stop offset=".6" stop-color="#b8923f"/><stop offset="1" stop-color="#efd9a6"/></linearGradient>
+    </defs>
+    <path fill="url(#foot-letters)" fill-rule="evenodd" d="${LETTERS}"/>
+    <g class="foot-sweep" fill="url(#foot-gold)"><path class="gap" d="${RIBBON}${HEAD}"/><path d="${RIBBON}${HEAD}"/></g>
+  </svg>`
+
 const items = s => s.groups.flatMap(g => g.items)
 const serviceLinks = (skip, tag = 'h3') => SERVICES.filter(s => s.slug !== skip).map(s =>
   `<li><a href="{{root}}services/${s.slug}/" data-page="services/${s.slug}/">${icon(s.part)}<span><${tag}>${s.name}</${tag}><span class="small">${s.short}</span></span></a></li>`).join('')
@@ -75,6 +88,7 @@ const shared = {
         .replace(/<!-- @(\w+) -->/g, (_, n) => partial(n))
         .replace('<!-- service-page -->', () => servicePage(service.slug))
         .replace('<!-- home-services -->', homePanels)
+        .replace('<!-- foot-mark -->', footMark)
         .replaceAll('<!-- service-links -->', () => serviceLinks())
         .replaceAll('<!-- service-links-plain -->', () => SERVICES.map(s => `<li><a href="{{root}}services/${s.slug}/">${s.name}</a></li>`).join(''))
         .replaceAll(`data-page="${here}"`, 'aria-current="page"')
