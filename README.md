@@ -1,6 +1,6 @@
 # Prospera Capital And Risk Solutions
 
-One-page 3D website. The logo stands as a sculpture, and as you scroll each part of it explains one service.
+Multi-page 3D website. The logo stands as a sculpture, and each part of it explains one service.
 
 - `npm install`, then `npm run dev` to work on it
 - `npm run build` writes the site to `dist/`
@@ -8,9 +8,12 @@ One-page 3D website. The logo stands as a sculpture, and as you scroll each part
 
 Where things are:
 
-- Text, phone, email and address: `index.html`
-- WhatsApp number and the "Where are you now?" choices: `src/main.js`
+- Services, their descriptions, questions and the "Where are you now?" choices: `src/services.js`. The menu and all service pages are built from it.
+- Header, footer, head tags and closing call shared by every page: `partials/`
+- Home, about and contact text: `index.html`, `about/`, `contact/`
+- Phone, email and address: `partials/header.html`, `partials/footer.html`, `partials/cta.html`, `contact/` and the home page's structured data
+- WhatsApp number: `src/main.js`
 - 3D scene and the pose for each section: `src/sculpture.js`
 - Logo shapes, redrawn from the client's letterhead: `src/emblem.js`
 
-If the site moves to its own domain, update the two `og:` addresses at the top of `index.html`.
+If the site moves to its own domain, update `SITE` in `vite.config.js`.

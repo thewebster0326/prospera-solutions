@@ -106,7 +106,7 @@ function softShadow () {
   return new CanvasTexture(c)
 }
 
-export function createSculpture (canvas, panels, { still = false } = {}) {
+export function createSculpture (canvas, panels, { still = false, opening = true } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.02
@@ -193,17 +193,21 @@ export function createSculpture (canvas, panels, { still = false } = {}) {
     const box = canvas.parentElement.getBoundingClientRect()
     w = Math.max(1, box.width)
     h = Math.max(1, box.height)
-    const wide = w >= 900
+    const wide = w >= 960
     renderer.setPixelRatio(Math.min(devicePixelRatio, wide ? 2 : 2.25))
     renderer.setSize(w, h, false)
     const aspect = w / h
-    // Visible height, in scene units, needed to give the sculpture its share of the frame
-    const view = wide ? Math.max(5.1, 5.9 / (aspect * 0.52)) : Math.max(4.7 / 0.46, 5.7 / aspect)
+    // The clear area for the sculpture: below the header, and above the text on small screens
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--head')) * rem
+    const room = (wide ? h : h / 2) - top
+    // Visible height, in scene units, that fits it into that area
+    const view = wide ? Math.max(4.9 * h / room, 5.9 / (aspect * 0.52)) : Math.max(4.25 * h / room, 5.7 / aspect)
     const dist = view / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2))
     camera.aspect = aspect
     camera.position.set(0, dist * 0.075, dist)
     camera.lookAt(0, -0.12, 0)
-    camera.setViewOffset(w, h, wide ? -w * 0.225 : 0, wide ? 0 : h * 0.235, w, h)
+    camera.setViewOffset(w, h, wide ? -w * 0.225 : 0, h / 2 - (top + room / 2), w, h)
     tops = panels.map(p => p.getBoundingClientRect().top + scrollY)
   }
 
@@ -220,7 +224,7 @@ export function createSculpture (canvas, panels, { still = false } = {}) {
   }
 
   /* ---- motion ---- */
-  let now = null, clock = 0, last = 0, px = 0, py = 0, sx = 0, sy = 0
+  let now = null, clock = opening ? 0 : 12, last = 0, px = 0, py = 0, sx = 0, sy = 0
   const ease = (from, len) => 1 - (1 - clamp((clock - from) / len, 0, 1)) ** 4
   function draw (dt) {
     const goal = poseAt()
