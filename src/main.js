@@ -1,4 +1,5 @@
-import '@fontsource/marcellus/latin-400.css'
+import '@fontsource-variable/bodoni-moda/opsz.css'
+import '@fontsource-variable/bodoni-moda/opsz-italic.css'
 import '@fontsource-variable/albert-sans/wght.css'
 import { SERVICES, STAGES, idFor } from './services.js'
 
@@ -75,15 +76,28 @@ $('#contact-form')?.addEventListener('submit', e => {
 
 $('#year').textContent = new Date().getFullYear()
 
-/* The 3D mark. The flat logo stays in place if WebGL isn't available. */
-const canvas = $('#sculpture')
-if (canvas) {
-  const panels = [...document.querySelectorAll('[data-pose]')]
-  import('./sculpture.js')
-    .then(({ createSculpture }) => {
-      // Only the home page plays the opening
-      createSculpture(canvas, panels, { still: matchMedia('(prefers-reduced-motion: reduce)').matches, opening: panels.length > 1 })
+/* 3D scenes. Each loads as it comes near the screen; without WebGL the page simply reads without them. */
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+function scene (selector, start) {
+  const canvas = $(selector)
+  if (!canvas) return
+  const near = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return
+    near.disconnect()
+    try {
+      await start(canvas)
       canvas.parentElement.classList.add('ready')
-    })
-    .catch(err => console.warn('3D logo unavailable, showing the flat one.', err))
+    } catch (err) {
+      canvas.parentElement.classList.add('unavailable')
+      console.warn('3D scene unavailable', err)
+    }
+  }, { rootMargin: '500px 0px' })
+  near.observe(canvas.parentElement)
 }
+scene('#sculpture', async canvas => {
+  const { createSculpture } = await import('./sculpture.js'), panels = [...document.querySelectorAll('[data-pose]')]
+  createSculpture(canvas, panels, { still, opening: panels.length > 1 }) // only the home page plays the opening
+})
+scene('#turntable', async canvas => (await import('./scenes.js')).createTurntable(canvas, { still, inputs: [...document.querySelectorAll('input[name=stage]')] }))
+scene('#temple', async canvas => (await import('./scenes.js')).createTemple(canvas, { still, items: [...document.querySelectorAll('.values > div')] }))
+scene('#coin', async canvas => (await import('./scenes.js')).createCoin(canvas, { still }))

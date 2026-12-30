@@ -1,15 +1,10 @@
 import {
-  ACESFilmicToneMapping, BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3,
-  Color, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, MathUtils, Mesh, MeshBasicMaterial,
-  MeshPhysicalMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, Shape, Vector2,
-  Vector3, WebGLRenderer
+  BufferAttribute, BufferGeometry, CatmullRomCurve3, CylinderGeometry, Group, MathUtils, Mesh, PerspectiveCamera, Scene, Vector3
 } from 'three'
-import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
+import { CY, UNIT, createRenderer, gold, groundShade, keyLight, lacquer, paint, solid, stone, studio, toWorld } from './kit.js'
 import { PARTS, SWEEP_INNER, SWEEP_OUTER } from './emblem.js'
 
-const CX = 546, CY = 298, UNIT = 100, FLOOR = (CY - 460) / UNIT
-const toWorld = ([x, y]) => [(x - CX) / UNIT, (CY - y) / UNIT]
+const FLOOR = (CY - 460) / UNIT
 const { damp, lerp, clamp, smoothstep } = MathUtils
 
 /* One pose per scroll panel. `plaster` turns a part from its real finish (0) into
@@ -25,24 +20,10 @@ const POSES = {
   estates: { ...REST, turn: 0, tilt: 0.02, size: 1.04 }
 }
 
-function shapeFrom (d) {
-  const { paths } = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`)
-  const pts = paths[0].toShapes()[0].getPoints(36).map(p => new Vector2(...toWorld([p.x, p.y])))
-  return new Shape(pts)
-}
-
-function solid (d, depth, bevel = 0.022) {
-  const geo = new ExtrudeGeometry(shapeFrom(d), {
-    depth: depth - bevel * 2, bevelSize: bevel * 0.7, bevelOffset: -bevel * 0.7, bevelThickness: bevel, bevelSegments: 3, curveSegments: 1
-  })
-  geo.translate(0, 0, -(depth - bevel * 2) / 2)
-  return toCreasedNormals(geo, 0.3)
-}
-
 // How far in front of the pillar the sweep travels: starts behind, passes the front, comes back level.
 const sweepDepth = t => -0.55 + 1.35 * smoothstep(t, 0, 0.42) - 0.8 * smoothstep(t, 0.55, 1)
 
-function sweepGeometry () {
+export function sweepGeometry (flat = 0) {
   const curve = pts => new CatmullRomCurve3(pts.map(p => new Vector3(...toWorld(p), 0)), false, 'centripetal')
   const outer = curve(SWEEP_OUTER), inner = curve(SWEEP_INNER)
   const LONG = 220, ROUND = 28, pos = [], index = []
@@ -54,7 +35,7 @@ function sweepGeometry () {
     const thick = across.length() * 0.62
     for (let j = 0; j < ROUND; j++) {
       const q = (j / ROUND) * Math.PI * 2, c = Math.cos(q), s = Math.sin(q)
-      pos.push(mid.x + across.x * c, mid.y + across.y * c, sweepDepth(t) + thick * Math.sign(s) * Math.abs(s) ** 0.8)
+      pos.push(mid.x + across.x * c, mid.y + across.y * c, (flat ? 0 : sweepDepth(t)) + (flat ? Math.min(thick, flat) : thick) * Math.sign(s) * Math.abs(s) ** 0.8)
       if (i < LONG) {
         const n = (j + 1) % ROUND, k = i * ROUND
         index.push(k + j, k + n, k + ROUND + j, k + n, k + ROUND + n, k + ROUND + j)
@@ -68,80 +49,15 @@ function sweepGeometry () {
   return geo
 }
 
-/* A photographic studio, only ever seen as reflections: white room, tall soft boxes, dark flags for contrast. */
-function studio (renderer) {
-  const room = new Scene()
-  const box = (w, h, d, x, y, z, color, power = 1) => {
-    const m = new Mesh(new BoxGeometry(w, h, d), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power) }))
-    m.position.set(x, y, z)
-    m.lookAt(0, 0, 0)
-    room.add(m)
-  }
-  room.add(new Mesh(new BoxGeometry(24, 16, 24), new MeshBasicMaterial({ color: '#8d9cad', side: BackSide })))
-  // Key strips sit side-on, so they catch curves and edges but not the flat faces
-  box(3, 9, 0.1, -10, 2, -0.5, '#ffffff', 7)
-  box(1.8, 9, 0.1, 10, 1, -1, '#fff3dc', 6)
-  box(10, 5, 0.1, 0, 7.5, 1, '#ffffff', 3.4)
-  // Broad, dim panels that the flat gold faces reflect
-  box(6, 9, 0.1, -7, 1, 7.5, '#fff8ea', 1.15)
-  box(6, 9, 0.1, 7, 1, 7.5, '#fff8ea', 1)
-  box(6, 9, 0.1, 0, 1, 11, '#dfe8f5', 0.42)
-  box(4, 8, 0.1, -7, 0, -8, '#1b2a3c')
-  box(4, 8, 0.1, 8, 0, -8, '#33475c')
-  const pmrem = new PMREMGenerator(renderer)
-  const map = pmrem.fromScene(room, 0.025).texture
-  pmrem.dispose()
-  return map
-}
-
-function softShadow () {
-  const c = document.createElement('canvas')
-  c.width = c.height = 256
-  const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 0, 128, 128, 128)
-  r.addColorStop(0, 'rgba(7,27,49,.42)')
-  r.addColorStop(0.45, 'rgba(7,27,49,.16)')
-  r.addColorStop(1, 'rgba(7,27,49,0)')
-  g.fillStyle = r
-  g.fillRect(0, 0, 256, 256)
-  return new CanvasTexture(c)
-}
-
 export function createSculpture (canvas, panels, { still = false, opening = true } = {}) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
-  renderer.toneMapping = ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.02
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = PCFShadowMap
-
+  const renderer = createRenderer(canvas)
   const scene = new Scene()
   scene.environment = studio(renderer)
   const camera = new PerspectiveCamera(24, 1, 0.1, 80)
 
-  const key = new DirectionalLight('#fff6e6', 2.1)
-  key.position.set(-3.6, 6, 5)
-  key.castShadow = true
-  key.shadow.mapSize.set(2048, 2048)
-  Object.assign(key.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: 1, far: 16 })
-  key.shadow.radius = 5
-  key.shadow.normalBias = 0.03
-  scene.add(key)
+  keyLight(scene)
 
-  const lacquer = () => new MeshPhysicalMaterial({ color: '#05264d', metalness: 0.12, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 })
-  const gold = () => new MeshPhysicalMaterial({ color: '#cf9f48', metalness: 1, roughness: 0.24 })
   const mats = { pillar: [lacquer()], bars: [lacquer(), gold()], sweep: [gold()] }
-  const PLASTER = new Color('#b4c2d1')
-  for (const m of Object.values(mats).flat()) {
-    m.userData = { color: m.color.clone(), metalness: m.metalness, roughness: m.roughness, clearcoat: m.clearcoat }
-  }
-  const finish = (list, plaster) => {
-    for (const m of list) {
-      const u = m.userData
-      m.color.lerpColors(u.color, PLASTER, plaster)
-      m.metalness = lerp(u.metalness, 0, plaster)
-      m.roughness = lerp(u.roughness, 0.72, plaster)
-      m.clearcoat = lerp(u.clearcoat, 0, plaster)
-    }
-  }
   const mesh = (geo, mat, parent) => {
     const m = new Mesh(geo, mat)
     m.castShadow = m.receiveShadow = true
@@ -177,15 +93,12 @@ export function createSculpture (canvas, panels, { still = false, opening = true
   sweep.add(head)
   mesh(solid(PARTS.arrowHead, 0.13, 0.03).translate(-tip[0], -tip[1], 0), mats.sweep[0], head)
 
-  const stone = new MeshPhysicalMaterial({ color: '#e9eef3', roughness: 0.55, metalness: 0 })
+  const plinth = stone()
   for (const [r, h, y] of [[2.25, 0.12, 0], [2.75, 0.12, -0.12]]) {
-    const step = mesh(new CylinderGeometry(r, r, h, 128), stone, mark)
+    const step = mesh(new CylinderGeometry(r, r, h, 128), plinth, mark)
     step.position.y = FLOOR + y - h / 2 - 0.005
   }
-  const shade = new Mesh(new PlaneGeometry(9, 9), new MeshBasicMaterial({ map: softShadow(), transparent: true, depthWrite: false, toneMapped: false }))
-  shade.rotation.x = -Math.PI / 2
-  shade.position.y = FLOOR - 0.26
-  mark.add(shade)
+  groundShade(mark, 9, FLOOR - 0.26)
 
   /* ---- framing ---- */
   let w = 1, h = 1, tops = []
@@ -202,7 +115,7 @@ export function createSculpture (canvas, panels, { still = false, opening = true
     const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--head')) * rem
     const room = (wide ? h : h / 2) - top
     // Visible height, in scene units, that fits it into that area
-    const view = wide ? Math.max(4.9 * h / room, 5.9 / (aspect * 0.52)) : Math.max(4.25 * h / room, 5.7 / aspect)
+    const view = wide ? Math.max(4.9 * h / room, 5.9 / (aspect * 0.52)) : Math.max(4.25 * h / room, 6.3 / aspect)
     const dist = view / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2))
     camera.aspect = aspect
     camera.position.set(0, dist * 0.075, dist)
@@ -255,9 +168,9 @@ export function createSculpture (canvas, panels, { still = false, opening = true
     sweep.rotation.y = now.orbit * (still ? 0.5 : 0.5 + Math.sin(clock * 0.7) * 0.5)
     sweep.scale.setScalar(1 + now.orbit * 0.12)
 
-    finish(mats.pillar, now.pillar[0])
-    finish(mats.bars, now.bars[0])
-    finish(mats.sweep, now.sweep[0])
+    paint(mats.pillar, now.pillar[0])
+    paint(mats.bars, now.bars[0])
+    paint(mats.sweep, now.sweep[0])
     renderer.render(scene, camera)
   }
 

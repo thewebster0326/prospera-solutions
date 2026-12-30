@@ -1,5 +1,6 @@
 <section class="where" id="where">
       <div class="wrap">
+        <div class="choose">
         <h2>Where are you now?</h2>
         <p class="lead">Choose the one closest to you for a few things worth talking about first.</p>
         <fieldset id="stages">
@@ -10,7 +11,11 @@
           <label><input type="radio" name="stage" value="retiring"><span>Nearing retirement</span></label>
           <label><input type="radio" name="stage" value="estate"><span>Settling an estate</span></label>
         </fieldset>
+        </div>
+        <div class="turntable" aria-hidden="true"><canvas id="turntable"></canvas></div>
+        <div class="outcome">
         <ul id="stage-result" aria-live="polite"></ul>
         <a class="button" id="stage-ask" href="{{root}}contact/" target="_blank" rel="noopener">Talk these through on WhatsApp</a>
+        </div>
       </div>
     </section>

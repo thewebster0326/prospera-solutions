@@ -13,7 +13,8 @@ Where things are:
 - Home, about and contact text: `index.html`, `about/`, `contact/`
 - Phone, email and address: `partials/header.html`, `partials/footer.html`, `partials/cta.html`, `contact/` and the home page's structured data
 - WhatsApp number: `src/main.js`
-- 3D scene and the pose for each section: `src/sculpture.js`
+- The logo sculpture and its pose for each section: `src/sculpture.js`
+- The turntable, temple and coin: `src/scenes.js`. Materials, lighting and the render loop they share: `src/kit.js`
 - Logo shapes, redrawn from the client's letterhead: `src/emblem.js`
 
 If the site moves to its own domain, update `SITE` in `vite.config.js`.
