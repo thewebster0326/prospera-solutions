@@ -17,4 +17,4 @@ Where things are:
 - The turntable, temple and coin: `src/scenes.js`. Materials, lighting and the render loop they share: `src/kit.js`
 - Logo shapes, redrawn from the client's letterhead: `src/emblem.js`
 
-If the site moves to its own domain, update `SITE` in `vite.config.js`.
+For the client's own hosting, build with the environment variable `SITE=https://www.prospera-solutions.co.za/` and put the contents of `dist/` in `public_html`.

@@ -4,7 +4,8 @@ import { resolve } from 'node:path'
 import { PARTS, SWEEP_INNER, SWEEP_OUTER } from './src/emblem.js'
 import { SERVICES, idFor } from './src/services.js'
 
-const SITE = 'https://thewebster0326.github.io/prospera-solutions/'
+// Set SITE when building for another address, e.g. the client's own domain (see README)
+const SITE = process.env.SITE || 'https://thewebster0326.github.io/prospera-solutions/'
 const pages = ['index.html', ...globSync('{services,about,contact}/**/index.html')].map(p => p.replaceAll('\\', '/'))
 const partial = name => readFileSync(resolve('partials', `${name}.html`), 'utf8')
 const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
